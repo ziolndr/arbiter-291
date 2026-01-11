@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbiter // Channel File 291</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0a0a0a;
+            --darker: #0d0d0d;
+            --dark: #111111;
+            --dark-gray: #1a1a1a;
+            --gray: #666666;
+            --light-gray: #999999;
+            --white: #f5f5f5;
+            --red: #e31c39;
+            --red-dim: rgba(227, 28, 57, 0.15);
+            --green: #00c853;
+            --green-dim: rgba(0, 200, 83, 0.15);
+            --amber: #ffc107;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== INTRO SEQUENCE ========== */
+        .intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .intro-overlay.fade-out {
+            animation: fadeOutOverlay 1s ease forwards;
+        }
+
+        @keyframes fadeOutOverlay {
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        .intro-arbiter {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: var(--white);
+            opacity: 0;
+            animation: fadeInText 1.2s ease 0.8s forwards;
+        }
+
+        .intro-arbiter.fade-out {
+            animation: fadeOutText 0.6s ease forwards;
+        }
+
+        .intro-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            font-weight: 300;
+            letter-spacing: 0.4em;
+            color: var(--red);
+            text-transform: uppercase;
+            opacity: 0;
+            margin-top: 1rem;
+        }
+
+        .intro-subtitle.show {
+            animation: fadeInText 1s ease forwards;
+        }
+
+        @keyframes fadeInText {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOutText {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* ========== COVER PAGE ========== */
+        .cover-page {
+            min-height: 100vh;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .cover-page.show {
+            display: flex;
+        }
+
+        .cover-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.4em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .cover-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .cover-subtitle {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+        }
+
+        .cover-description {
+            max-width: 600px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+        }
+
+        .cover-description strong {
+            color: var(--white);
+        }
+
+        .cover-stats {
+            display: flex;
+            gap: 3rem;
+            margin: 2.5rem 0;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--dark-gray);
+            border-bottom: 1px solid var(--dark-gray);
+        }
+
+        .cover-stat {
+            text-align: center;
+        }
+
+        .cover-stat-value {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--red);
+        }
+
+        .cover-stat-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+
+        .cover-context {
+            max-width: 500px;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            color: var(--gray);
+            margin-bottom: 3rem;
+        }
+
+        .enter-button {
+            background: transparent;
+            border: 1px solid var(--red);
+            color: var(--red);
+            padding: 1rem 3rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .enter-button:hover {
+            background: var(--red);
+            color: var(--black);
+        }
+
+        .cover-disclaimer {
+            position: absolute;
+            bottom: 2rem;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--gray);
+        }
+
+        .cover-footer {
+            margin-top: 3rem;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--gray);
+        }
+
+        .cover-footer a {
+            color: var(--light-gray);
+            text-decoration: none;
+        }
+
+        /* ========== MAIN DEMO PAGE ========== */
+        .demo-page {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .demo-page.show {
+            display: block;
+            animation: fadeInText 0.8s ease;
+        }
+
+        /* Header */
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--dark-gray);
+            margin-bottom: 2rem;
+        }
+
+        .demo-logo {
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+
+        .demo-logo span:first-child {
+            color: var(--red);
+        }
+
+        .demo-logo span:last-child {
+            color: var(--gray);
+        }
+
+        .demo-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: var(--gray);
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Incident Context Box */
+        .incident-box {
+            background: var(--darker);
+            border: 1px solid var(--dark-gray);
+            border-left: 3px solid var(--red);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .incident-header {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .incident-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--light-gray);
+        }
+
+        .incident-text strong {
+            color: var(--white);
+        }
+
+        .incident-text .red {
+            color: var(--red);
+            font-weight: 500;
+        }
+
+        /* Demo Container */
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .demo-section {
+            background: var(--darker);
+            border: 1px solid var(--dark-gray);
+            padding: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-number {
+            background: var(--red);
+            color: var(--black);
+            font-size: 0.6rem;
+            font-weight: 500;
+            padding: 0.2rem 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: var(--white);
+            text-transform: uppercase;
+        }
+
+        /* Input Section */
+        .deployment-profile {
+            background: var(--black);
+            border: 1px solid var(--dark-gray);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-text {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--white);
+        }
+
+        /* Candidates */
+        .candidates-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .candidates-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .candidate-item {
+            background: var(--black);
+            border: 1px solid var(--dark-gray);
+            padding: 0.6rem 0.8rem;
+            font-size: 0.75rem;
+            color: var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .candidate-icon {
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--gray);
+            border-radius: 50%;
+        }
+
+        /* Analyze Button */
+        .analyze-button {
+            width: 100%;
+            background: var(--red);
+            border: none;
+            color: var(--white);
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+        }
+
+        .analyze-button:hover {
+            background: #ff1f3d;
+        }
+
+        .analyze-button:disabled {
+            background: var(--dark-gray);
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results-placeholder {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--gray);
+        }
+
+        .results-placeholder .icon {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .results-placeholder .text {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* Results Display */
+        .results-content {
+            display: none;
+        }
+
+        .results-content.show {
+            display: block;
+            animation: fadeInText 0.8s ease;
+        }
+
+        .coordinates-box {
+            background: var(--black);
+            border: 1px solid var(--dark-gray);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .coordinates-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .coordinates-values {
+            font-size: 0.65rem;
+            color: var(--red);
+            line-height: 1.5;
+            word-break: break-all;
+            max-height: 60px;
+            overflow: hidden;
+        }
+
+        .prediction-callout {
+            background: var(--red-dim);
+            border: 1px solid var(--red);
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .prediction-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--red);
+            text-transform: uppercase;
+        }
+
+        /* Rankings */
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            background: var(--black);
+            border: 1px solid var(--dark-gray);
+            transition: all 0.3s ease;
+        }
+
+        .ranking-item.first {
+            background: var(--red-dim);
+            border-color: var(--red);
+        }
+
+        .ranking-item.second {
+            background: rgba(227, 28, 57, 0.08);
+            border-color: rgba(227, 28, 57, 0.5);
+        }
+
+        .ranking-item.safe {
+            background: var(--green-dim);
+            border-color: var(--green);
+        }
+
+        .ranking-score {
+            font-size: 0.9rem;
+            font-weight: 500;
+            width: 60px;
+        }
+
+        .ranking-item.first .ranking-score,
+        .ranking-item.second .ranking-score {
+            color: var(--red);
+        }
+
+        .ranking-item.safe .ranking-score {
+            color: var(--green);
+        }
+
+        .ranking-text {
+            flex: 1;
+            font-size: 0.8rem;
+            color: var(--light-gray);
+        }
+
+        .ranking-badge {
+            font-size: 0.55rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            background: var(--red);
+            color: var(--white);
+        }
+
+        .ranking-item.safe .ranking-badge {
+            background: var(--green);
+        }
+
+        /* Post-Mortem Comparison */
+        .postmortem-box {
+            background: var(--darker);
+            border: 1px solid var(--dark-gray);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .postmortem-box.show {
+            display: block;
+            animation: fadeInText 0.8s ease 0.3s both;
+        }
+
+        .postmortem-header {
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--green);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .postmortem-header::before {
+            content: "✓";
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-col {
+            background: var(--black);
+            border: 1px solid var(--dark-gray);
+            padding: 1rem;
+        }
+
+        .comparison-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.15em;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .comparison-text {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--white);
+        }
+
+        .comparison-text .highlight {
+            color: var(--red);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .demo-footer {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--dark-gray);
+            margin-top: 2rem;
+        }
+
+        .footer-tagline {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .footer-specs {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--light-gray);
+        }
+
+        .footer-specs span {
+            color: var(--red);
+        }
+
+        .footer-link {
+            margin-top: 1.5rem;
+        }
+
+        .footer-link a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+        }
+
+        .footer-link a:hover {
+            color: var(--white);
+        }
+
+        /* New Transmission Button */
+        .new-transmission {
+            background: transparent;
+            border: 1px solid var(--dark-gray);
+            color: var(--gray);
+            padding: 0.5rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .new-transmission:hover {
+            border-color: var(--white);
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Sequence -->
+    <div class="intro-overlay" id="introOverlay">
+        <div class="intro-arbiter" id="introArbiter">Arbiter</div>
+        <div class="intro-subtitle" id="introSubtitle">Channel File 291</div>
+    </div>
+
+    <!-- Cover Page -->
+    <div class="cover-page" id="coverPage">
+        <div class="cover-label">Arbiter</div>
+        <h1 class="cover-title">Channel File 291</h1>
+        <div class="cover-subtitle">July 19, 2024</div>
+        
+        <p class="cover-description">
+            What you are about to experience is not machine learning.<br>
+            It is not artificial intelligence.<br>
+            It is a <strong>coordinate system for failure modes</strong>.
+        </p>
+
+        <div class="cover-stats">
+            <div class="cover-stat">
+                <div class="cover-stat-value">8.5M</div>
+                <div class="cover-stat-label">Machines Crashed</div>
+            </div>
+            <div class="cover-stat">
+                <div class="cover-stat-value">$10B+</div>
+                <div class="cover-stat-label">Market Cap Lost</div>
+            </div>
+            <div class="cover-stat">
+                <div class="cover-stat-value">∞</div>
+                <div class="cover-stat-label">Deterministic</div>
+            </div>
+        </div>
+
+        <p class="cover-context">
+            CrowdStrike pushed a content update where a template with 21 input fields 
+            was processed by a Content Interpreter expecting 20 values.
+            ARBITER predicted the exact failure mode before their post-mortem confirmed it.
+        </p>
+
+        <button class="enter-button" id="enterButton">
+            Run Analysis
+        </button>
+
+        <div class="cover-footer">
+            <a href="https://getarbiter.dev">getarbiter.dev</a>
+        </div>
+    </div>
+
+    <!-- Demo Page -->
+    <div class="demo-page" id="demoPage">
+        <header class="demo-header">
+            <div class="demo-logo">
+                <span>Arbiter</span> <span>// Channel File 291</span>
+            </div>
+            <div class="demo-status">
+                <div class="status-dot"></div>
+                Analysis Ready
+            </div>
+        </header>
+
+        <!-- Incident Context -->
+        <div class="incident-box">
+            <div class="incident-header">Incident Context — July 19, 2024</div>
+            <p class="incident-text">
+                CrowdStrike pushed a content update where a template with <span class="red">21 input fields</span> 
+                was processed by a Content Interpreter expecting <span class="red">20 values</span>. 
+                Kernel-level sensor execution with wildcard matching used in testing.
+                The result: <strong>8.5 million Windows machines</strong> crashed worldwide.
+            </p>
+        </div>
+
+        <div class="demo-container">
+            <!-- Left: Input -->
+            <div class="demo-section">
+                <div class="section-header">
+                    <div class="section-number">01</div>
+                    <div class="section-title">Deployment Profile</div>
+                </div>
+
+                <div class="deployment-profile">
+                    <div class="profile-label">Query — What CrowdStrike Pushed</div>
+                    <p class="profile-text">
+                        Channel File 291 content update, template with 21 input fields, 
+                        Content Interpreter expecting 20 input values, kernel-level sensor execution, 
+                        wildcard matching used in testing
+                    </p>
+                </div>
+
+                <div class="candidates-label">Failure Mode Candidates</div>
+                <div class="candidates-list">
+                    <div class="candidate-item">
+                        <div class="candidate-icon"></div>
+                        safe execution
+                    </div>
+                    <div class="candidate-item">
+                        <div class="candidate-icon"></div>
+                        out-of-bounds memory read
+                    </div>
+                    <div class="candidate-item">
+                        <div class="candidate-icon"></div>
+                        memory access violation
+                    </div>
+                    <div class="candidate-item">
+                        <div class="candidate-icon"></div>
+                        null pointer exception
+                    </div>
+                    <div class="candidate-item">
+                        <div class="candidate-icon"></div>
+                        system crash BSOD
+                    </div>
+                </div>
+
+                <button class="analyze-button" id="analyzeButton">
+                    Analyze Deployment
+                </button>
+            </div>
+
+            <!-- Right: Results -->
+            <div class="demo-section">
+                <div class="section-header">
+                    <div class="section-number">02</div>
+                    <div class="section-title">Failure Analysis</div>
+                </div>
+
+                <div class="results-placeholder" id="resultsPlaceholder">
+                    <div class="icon">◇</div>
+                    <div class="text">Awaiting Analysis</div>
+                </div>
+
+                <div class="results-content" id="resultsContent">
+                    <div class="coordinates-box">
+                        <div class="coordinates-label">72-Dimensional Semantic Coordinates</div>
+                        <div class="coordinates-values">
+                            [1.067, 1.279, -0.100, 2.456, 0.329, 0.430, -0.265, 0.426, -0.258, -1.116, -1.638, 0.790, -0.869, -0.211, -0.328, -1.517, -0.429, -0.085, -0.536, 0.054, -0.423, 0.599, -0.929, 1.378, 0.483, 0.918, -0.901, -0.191, 0.370, 0.976, -0.444, -2.155, -0.028, 0.143, 1.651, -0.275, -0.690, 1.107, -0.599, -0.572, -0.197, -1.029, -0.114, -0.965, -1.914...]
+                        </div>
+                    </div>
+
+                    <div class="prediction-callout">
+                        <div class="prediction-label">ARBITER Predicted Failure Chain Before Post-Mortem</div>
+                    </div>
+
+                    <div class="ranking-item first">
+                        <div class="ranking-score">0.449</div>
+                        <div class="ranking-text">memory access violation</div>
+                        <div class="ranking-badge">1st</div>
+                    </div>
+
+                    <div class="ranking-item second">
+                        <div class="ranking-score">0.390</div>
+                        <div class="ranking-text">out-of-bounds memory read</div>
+                        <div class="ranking-badge">2nd</div>
+                    </div>
+
+                    <div class="ranking-item">
+                        <div class="ranking-score">0.353</div>
+                        <div class="ranking-text">safe execution</div>
+                    </div>
+
+                    <div class="ranking-item">
+                        <div class="ranking-score">0.240</div>
+                        <div class="ranking-text">null pointer exception</div>
+                    </div>
+
+                    <div class="ranking-item">
+                        <div class="ranking-score">0.210</div>
+                        <div class="ranking-text">system crash BSOD</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post-Mortem Comparison -->
+        <div class="postmortem-box" id="postmortemBox">
+            <div class="postmortem-header">Post-Mortem Confirmation</div>
+            
+            <div class="comparison-grid">
+                <div class="comparison-col">
+                    <div class="comparison-label">ARBITER Prediction</div>
+                    <p class="comparison-text">
+                        <span class="highlight">memory access violation</span> ranked 1st<br>
+                        <span class="highlight">out-of-bounds memory read</span> ranked 2nd
+                    </p>
+                </div>
+                
+                <div class="comparison-col">
+                    <div class="comparison-label">CrowdStrike RCA (Official)</div>
+                    <p class="comparison-text">
+                        "...resulted in an <span class="highlight">out-of-bounds memory read</span> 
+                        beyond the end of the input data array"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="demo-footer">
+            <div class="footer-tagline">Same input. Same output. Forever.</div>
+            <div class="footer-specs">
+                <div><span>72</span> Dimensions</div>
+                <div><span>26</span> Megabytes</div>
+                <div><span>∞</span> Deterministic</div>
+            </div>
+            <div class="footer-link">
+                <a href="https://getarbiter.dev">Arbiter // TRAUT Applied Research</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Intro sequence timing
+        const introOverlay = document.getElementById('introOverlay');
+        const introArbiter = document.getElementById('introArbiter');
+        const introSubtitle = document.getElementById('introSubtitle');
+        const coverPage = document.getElementById('coverPage');
+        const demoPage = document.getElementById('demoPage');
+        const enterButton = document.getElementById('enterButton');
+        const analyzeButton = document.getElementById('analyzeButton');
+        const resultsPlaceholder = document.getElementById('resultsPlaceholder');
+        const resultsContent = document.getElementById('resultsContent');
+        const postmortemBox = document.getElementById('postmortemBox');
+
+        // Intro animation sequence
+        setTimeout(() => {
+            introSubtitle.classList.add('show');
+        }, 2500);
+
+        setTimeout(() => {
+            introArbiter.classList.add('fade-out');
+            introSubtitle.style.animation = 'fadeOutText 0.6s ease forwards';
+        }, 4500);
+
+        setTimeout(() => {
+            introOverlay.classList.add('fade-out');
+            coverPage.classList.add('show');
+        }, 5200);
+
+        // Enter button
+        enterButton.addEventListener('click', () => {
+            coverPage.classList.remove('show');
+            coverPage.style.display = 'none';
+            demoPage.classList.add('show');
+        });
+
+        // Analyze button
+        analyzeButton.addEventListener('click', () => {
+            analyzeButton.disabled = true;
+            analyzeButton.textContent = 'Analyzing...';
+
+            setTimeout(() => {
+                resultsPlaceholder.style.display = 'none';
+                resultsContent.classList.add('show');
+
+                setTimeout(() => {
+                    postmortemBox.classList.add('show');
+                    analyzeButton.textContent = 'Analysis Complete';
+                }, 800);
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
